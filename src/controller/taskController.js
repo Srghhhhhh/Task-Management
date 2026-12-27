@@ -1,6 +1,6 @@
 import {getAllTasks,
-        getTaskById
-
+        getTaskById,
+        createTask as insertTask
 } from "../model/taskModel.js";
 
 let tasks=[
@@ -63,29 +63,30 @@ export const getTasksById=async(req,res)=>{
     }
 };
 
-export const createTask=(req,res)=>{
-    const {title, status}=req.body;
+export const createTask = async (req, res) => {
+    try {
+        const { title, status } = req.body;
 
-    if(!title || !status){
-        return res.status(400).json({
-            message:"Title dan status wajib diisi"
+        if (!title || !status) {
+            return res.status(400).json({
+                message: "Title dan status wajib diisi"
+            });
+        }
+
+        const newTask = await insertTask(title, status);
+
+        res.status(201).json({
+            message: "Task berhasil dibuat",
+            data: newTask
         });
-    };
 
-    const newTask = {
-        id: tasks.length > 0
-            ? Math.max(...tasks.map(task => task.id)) + 1
-            : 1,
-        title,
-        status
-    };
+    } catch (error) {
+        console.error("Error createTask:", error);
 
-    tasks.push(newTask);
-
-    res.status(201).json({
-        message:"Task berhasil dibuat",
-        data:newTask
-    });
+        res.status(500).json({
+            message: "Terjadi kesalahan pada server"
+        });
+    }
 };
 
 export const updateTask=(req,res)=>{
