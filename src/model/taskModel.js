@@ -25,3 +25,24 @@ export const getTaskById=async(id)=>{
     return result.rows[0];
 };
 
+export const updateTask=async(id, title, status)=>{
+    const result=await pool.query(
+        `UPDATE tasks
+        SET title=$1,status=$2
+        WHERE id=$3
+        RETURNING *`,
+        [title, status, id]
+    );
+    return result.rows[0];
+};
+
+export const deleteTask=async(id)=>{
+    const result=await pool.query(
+        `DELETE FROM tasks
+        WHERE id=$1
+        RETURNING *`,
+        [id]
+    );
+    return result.rows[0];
+}
+
